@@ -41,4 +41,4 @@ This folder contains **Bit Manipulation** problems solved in **C++**. Each solut
 
 ---
 
-**Problems Solved:** **8**
+**Problems Solved:** **9**
