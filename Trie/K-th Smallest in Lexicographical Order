@@ -1,0 +1,174 @@
+/*
+------------------------------------------------------------
+Problem    : K-th Smallest in Lexicographical Order
+Platform   : LeetCode
+Topic      : Denary Tree (Trie)
+Difficulty : Hard
+
+Problem:
+Given two integers n and k, return the kth lexicographically 
+smallest integer in the range [1, n].
+
+Approach:
+We can visualize the numbers from 1 to n as nodes in a 10-ary 
+tree (or Denary Trie). The root has children 1 to 9, and each 
+node `x` has children `x * 10` to `x * 10 + 9`. 
+Lexicographical order is exactly the Pre-order Traversal of this tree.
+
+Instead of generating all numbers and sorting them (which takes 
+O(N log N) time), we can "jump" through the tree by counting how 
+many numbers exist in the subtree of a given prefix. 
+
+For any current prefix `curr`, we calculate the number of nodes 
+between `curr` and `curr + 1` (i.e., the size of the subtree rooted 
+at `curr`). 
+- If this count is less than or equal to `k`, it means the k-th 
+  number is NOT in this subtree. We skip the entire subtree by 
+  moving to the next sibling (`curr++`) and subtract the count from `k`.
+- If the count is greater than `k`, the k-th number IS inside this 
+  subtree. We move down to the first child (`curr *= 10`) and 
+  decrement `k` by 1 (since we are stepping onto the `curr` node itself).
+
+Why do we use the Denary Tree approach?
+Generating all numbers up to N and sorting them as strings would 
+take O(N log N) time and O(N) space, which results in Time Limit 
+Exceeded (TLE) and Memory Limit Exceeded (MLE) for N up to 10^9. 
+By counting the steps between prefixes, we skip massive chunks of 
+numbers, reducing the time complexity to O(log^2 N).
+
+Example:
+n = 13, k = 2
+
+Lexicographical order: [1, 10, 11, 12, 13, 2, 3, 4, 5, 6, 7, 8, 9]
+The 2nd number is 10.
+
+Step 1: curr = 1, k = 2 - 1 = 1.
+Step 2: Count steps between 1 and 2. 
+        The subtree of 1 contains: 1, 10, 11, 12, 13 (5 nodes).
+        steps = 5.
+Step 3: steps (5) > k (1). The target is inside the subtree of 1.
+        Move to first child: curr = 10. k = 1 - 1 = 0.
+Step 4: k == 0. Loop ends. Return curr = 10.
+
+------------------------------------------------------------
+Dry Run: n = 13, k = 2
+------------------------------------------------------------
+
+Initialize: curr = 1, k = 1
+
+Iteration 1:
+    k > 0 (1 > 0)
+    Calculate steps between curr (1) and next (2):
+        Level 0: min(14, 2) - 1 = 1
+        Level 1: curr=10, next=20 -> min(14, 20) - 10 = 4
+        Total steps = 1 + 4 = 5.
+    
+    steps (5) <= k (1)? False.
+    Else:
+        curr *= 10 -> curr = 10
+        k-- -> k = 0
+
+Loop ends because k == 0.
+Return curr = 10.
+
+------------------------------------------------------------
+How does `countSteps` work?
+------------------------------------------------------------
+
+The `countSteps` function calculates how many numbers exist in the 
+range `[curr, next)` that are less than or equal to `n`.
+
+It does this level by level:
+1. At the current level, the number of valid nodes is `min(n + 1, next) - curr`.
+   (We use `n + 1` to ensure we don't count numbers greater than `n`).
+2. We then multiply `curr` and `next` by 10 to move down to the 
+   next level of the tree.
+3. We repeat this until `curr` exceeds `n`.
+
+For example, n = 13, curr = 1, next = 2:
+- Level 0: min(14, 2) - 1 = 1. (Counts the number '1')
+- Level 1: curr = 10, next = 20. min(14, 20) - 10 = 4. (Counts '10', '11', '12', '13')
+- Level 2: curr = 100. 100 > 13, loop ends.
+Total steps = 1 + 4 = 5.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Initialize `curr = 1` and `k = k - 1` (since we start at the 1st number).
+2. While `k > 0`:
+   a. Calculate `step = countSteps(n, curr, curr + 1)`.
+   b. If `step <= k`:
+          The target is not in the current subtree.
+          Move to the next sibling: `curr++`
+          Skip the subtree: `k -= step`
+   c. Else:
+          The target is in the current subtree.
+          Move to the first child: `curr *= 10`
+          Step onto the current node: `k--`
+3. Return `curr`.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(log^2 N)
+    The outer while loop runs at most O(log N) times because we 
+    either move to a sibling or go one level deeper in the tree 
+    (max depth is log10(N)). 
+    The inner `countSteps` function also runs in O(log N) time 
+    because it traverses the levels of the tree. 
+    Total time = O(log N) * O(log N) = O(log^2 N).
+
+Space Complexity:
+    O(1)
+    We only use a few integer variables (`curr`, `k`, `step`, etc.), 
+    requiring constant extra memory regardless of the input size.
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    int findKthNumber(int n, int k) {
+        long curr = 1;
+        k--; // Decrement k because we are already standing on the 1st number (1)
+
+        while (k > 0) {
+            // Count how many numbers are in the subtree rooted at 'curr'
+            long step = countSteps(n, curr, curr + 1);
+
+            if (step <= k) {
+                // The k-th number is NOT in this subtree.
+                // Skip the entire subtree and move to the next sibling.
+                curr++;
+                k -= step;
+            } else {
+                // The k-th number IS in this subtree.
+                // Move down to the first child.
+                curr *= 10;
+                k--; // We consumed one step by moving to 'curr' itself
+            }
+        }
+        
+        return curr;
+    }
+
+    // Helper function to count the number of nodes between 'curr' and 'next'
+    long countSteps(long n, long curr, long next) {
+        long step = 0;
+
+        // Traverse level by level in the 10-ary tree
+        while (curr <= n) {
+            // Add the number of valid nodes at the current level
+            step += min(n + 1, next) - curr;
+            
+            // Move to the next level
+            curr *= 10;
+            next *= 10;
+        }
+        
+        return step;
+    }
+};
