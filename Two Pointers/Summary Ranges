@@ -1,0 +1,181 @@
+/*
+------------------------------------------------------------
+Problem    : Summary Ranges
+Platform   : LeetCode
+Topic      : Two Pointers
+Difficulty : Easy
+
+Problem:
+You are given a sorted unique integer array `nums`.
+A range `[a,b]` is the set of all integers from a to b (inclusive).
+
+Return the smallest sorted list of ranges that cover all the 
+numbers in the array exactly. That is, each element of `nums` 
+is covered by exactly one of the ranges, and there is no integer 
+`x` such that `x` is in one of the ranges but not in `nums`.
+
+Each range `[a,b]` in the list should be output as:
+- "a->b" if a != b
+- "a" if a == b
+
+Approach:
+Since the array is already sorted and contains unique elements, 
+we can solve this in a single pass using a Two Pointers approach.
+We use a pointer `i` to mark the start of a new range, and a 
+pointer `j` to explore how far the consecutive sequence extends.
+
+We iterate through the array. For each starting number `nums[i]`, 
+we check if the next number `nums[j+1]` is exactly one greater 
+than the current number `nums[j]`. If it is, we extend our range 
+by incrementing `j`. Once the sequence breaks (or we reach the 
+end of the array), we format the range from `nums[i]` to `nums[j]` 
+and add it to our result. We then move `i` to `j + 1` to start 
+the next range.
+
+Why do we use TWO pointers?
+Pointer `i` (the anchor):
+    Marks the beginning of the current contiguous range.
+
+Pointer `j` (the explorer):
+    Scans forward to find the end of the current contiguous range.
+This allows us to process chunks of consecutive numbers together 
+in O(1) time per chunk, rather than evaluating each number individually.
+
+Example:
+nums = [0, 1, 2, 4, 5, 7]
+
+Step 1: i = 0. start = 0. 
+        j moves forward: nums[1]=1 (0+1), nums[2]=2 (1+1). 
+        j stops at 2. 
+        start (0) != nums[j] (2). Add "0->2". i becomes 3.
+
+Step 2: i = 3. start = 4. 
+        j moves forward: nums[4]=5 (4+1). 
+        j stops at 4. 
+        start (4) != nums[j] (5). Add "4->5". i becomes 5.
+
+Step 3: i = 5. start = 7. 
+        j cannot move forward (end of array). 
+        start (7) == nums[j] (7). Add "7". i becomes 6.
+
+Result: ["0->2", "4->5", "7"]
+
+------------------------------------------------------------
+Dry Run: nums = [0, 2, 3, 4, 6, 8, 9]
+------------------------------------------------------------
+
+Initialize: ans = [], n = 7, i = 0
+
+Iteration 1:
+    i = 0, start = 0, j = 0
+    nums[1] (2) != nums[0] + 1 (1). Inner loop doesn't run.
+    start (0) == nums[j] (0). 
+    ans.push_back("0"). 
+    i = j + 1 = 1.
+
+Iteration 2:
+    i = 1, start = 2, j = 1
+    nums[2] (3) == nums[1] + 1 (3). j becomes 2.
+    nums[3] (4) == nums[2] + 1 (4). j becomes 3.
+    nums[4] (6) != nums[3] + 1 (5). Inner loop stops.
+    start (2) != nums[j] (4). 
+    ans.push_back("2->4"). 
+    i = j + 1 = 4.
+
+Iteration 3:
+    i = 4, start = 6, j = 4
+    nums[5] (8) != nums[4] + 1 (7). Inner loop doesn't run.
+    start (6) == nums[j] (6). 
+    ans.push_back("6"). 
+    i = j + 1 = 5.
+
+Iteration 4:
+    i = 5, start = 8, j = 5
+    nums[6] (9) == nums[5] + 1 (9). j becomes 6.
+    End of array. Inner loop stops.
+    start (8) != nums[j] (9). 
+    ans.push_back("8->9"). 
+    i = j + 1 = 7.
+
+Loop ends because i (7) is not < n (7).
+Result: ["0", "2->4", "6", "8->9"]
+
+------------------------------------------------------------
+Why is the array being "sorted" and "unique" important?
+------------------------------------------------------------
+
+1. Sorted: If the array were unsorted, consecutive numbers would 
+   not be adjacent to each other. We would have to sort the array 
+   first, which would add an O(N log N) time complexity.
+2. Unique: If there were duplicates (e.g., [1, 2, 2, 3]), the 
+   condition `nums[j + 1] == nums[j] + 1` would fail on the 
+   duplicate (2 != 2 + 1), incorrectly breaking the range.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Initialize an empty string vector `ans`.
+2. Initialize `i = 0` and `n = nums.size()`.
+3. Loop while `i < n`:
+   a. Set `start = nums[i]` and `j = i`.
+   b. While `j + 1 < n` AND `nums[j + 1] == nums[j] + 1`:
+          Increment `j`.
+   c. If `start == nums[j]`:
+          Add `to_string(start)` to `ans`.
+      Else:
+          Add `to_string(start) + "->" + to_string(nums[j])` to `ans`.
+   d. Set `i = j + 1` to move to the next unvisited number.
+4. Return `ans`.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(N)
+    where N is the number of elements in the array. Although there 
+    is a nested while loop, the pointer `j` only moves forward and 
+    never resets. Every element is visited at most twice (once by 
+    `i` and once by `j`), resulting in a linear time complexity.
+
+Space Complexity:
+    O(1) auxiliary space.
+    Excluding the space required to store the output vector `ans`, 
+    we only use a few integer variables (`i`, `j`, `start`), 
+    requiring constant extra memory.
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    vector<string> summaryRanges(vector<int>& nums) {
+        vector<string> ans;
+        int n = nums.size();
+        int i = 0;
+
+        while(i < n){
+            int start = nums[i];
+            int j = i;
+
+            // Explore how far the consecutive sequence extends
+            while(j + 1 < n && nums[j + 1] == nums[j] + 1){
+                j++;
+            }
+
+            // Format the range based on whether it's a single number or a sequence
+            if(start == nums[j]){
+                ans.push_back(to_string(start));
+            }
+            else{
+                ans.push_back(to_string(start) + "->" + to_string(nums[j]));
+            }
+
+            // Move to the next unvisited element
+            i = j + 1;
+        }
+
+        return ans;
+    }
+};
