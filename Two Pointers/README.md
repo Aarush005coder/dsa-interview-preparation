@@ -17,6 +17,7 @@ This folder contains **Two Pointers** problems solved in **C++**. Each solution 
 | 7 | Valid Palindrome | Easy | ✅ |
 | 8 | Move Zeroes | Easy | ✅ |
 | 9 | Is Subsequence | Easy | ✅ |
+| 10 | Summary Ranges | Easy | ✅ |
 
 ---
 
@@ -58,4 +59,4 @@ This technique helps reduce time complexity and is one of the most important pat
 
 ---
 
-**Problems Solved:** **9**
+**Problems Solved:** **10**
