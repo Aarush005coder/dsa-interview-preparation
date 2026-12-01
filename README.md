@@ -85,7 +85,7 @@ Solve two Data Structures & Algorithms problems every day while focusing on:
 | Sorting | 3 |
 | Searching | 0 |
 | Binary Search | 5 |
-| Two Pointers | 9 |
+| Two Pointers | 10 |
 | Sliding Window | 2 |
 | Prefix Sum | 0 |
 | Bit Manipulation | 9 |
@@ -174,7 +174,7 @@ Each solution includes:
 
 ---
 
-**Total Problems Solved:** **177**
+**Total Problems Solved:** **178**
 
 ---
 
