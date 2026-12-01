@@ -9,6 +9,7 @@ This folder contains **Trie (Prefix Tree)** problems solved in **C++**. Each sol
 | # | Problem | Difficulty | Status |
 |---|---------|------------|--------|
 | 1 | Longest Common Prefix | Easy | ✅ |
+| 2 | K-th Smallest in Lexicographical Order | Hard | ✅ |
 
 ---
 
@@ -81,4 +82,4 @@ A typical Trie node contains:
 
 ---
 
-**Problems Solved:** **1**
+**Problems Solved:** **2**
