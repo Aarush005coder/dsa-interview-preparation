@@ -97,7 +97,7 @@ Solve two Data Structures & Algorithms problems every day while focusing on:
 | Binary Tree | 20 |
 | Binary Search Tree | 3 |
 | Heap | 2 |
-| Trie | 1 |
+| Trie | 2 |
 | Graph | 1 |
 | Dynamic Programming | 12 |
 | Greedy | 6 |
@@ -174,7 +174,7 @@ Each solution includes:
 
 ---
 
-**Total Problems Solved:** **176**
+**Total Problems Solved:** **177**
 
 ---
 
