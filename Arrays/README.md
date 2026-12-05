@@ -25,6 +25,7 @@ This folder contains **Array** problems solved in **C++**. Each solution include
 | 15 | Intersection of Two Arrays | Easy | ✅ |
 | 16 | Intersection of Two Arrays II | Easy | ✅ |
 | 17 | Maximum Subarray | Medium | ✅ |
+| 18 | Find All Numbers Disappeared in an Array | Easy | ✅ |
 
 ---
 
@@ -49,4 +50,4 @@ This folder contains **Array** problems solved in **C++**. Each solution include
 
 ---
 
-**Problems Solved:** **17**
+**Problems Solved:** **18**
