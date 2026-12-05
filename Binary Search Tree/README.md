@@ -11,6 +11,7 @@ This folder contains Binary Search Tree (BST) problems solved in C++. Each solut
 | 1 | Unique Binary Search Trees | Medium | ✅ |
 | 2 | Recover Binary Search Tree | Medium | ✅ |
 | 3 | Convert Sorted Array to Binary Search Tree | Easy | ✅ |
+| 4 | Delete Node in a BST | Medium | ✅ |
 
 ---
 
@@ -36,4 +37,4 @@ This folder contains Binary Search Tree (BST) problems solved in C++. Each solut
 
 --- 
 
-**Problems Solved:** **3**
+**Problems Solved:** **4**
