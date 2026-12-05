@@ -95,7 +95,7 @@ Solve two Data Structures & Algorithms problems every day while focusing on:
 | Queue | 2 |
 | Trees | 1 |
 | Binary Tree | 20 |
-| Binary Search Tree | 3 |
+| Binary Search Tree | 4 |
 | Heap | 2 |
 | Trie | 2 |
 | Graph | 1 |
@@ -174,7 +174,7 @@ Each solution includes:
 
 ---
 
-**Total Problems Solved:** **179**
+**Total Problems Solved:** **180**
 
 ---
 
