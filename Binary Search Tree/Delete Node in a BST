@@ -1,0 +1,221 @@
+/*
+------------------------------------------------------------
+Problem    : Delete Node in a BST
+Platform   : LeetCode
+Topic      : Binary Search Tree 
+Difficulty : Medium
+
+Problem:
+Given a root node reference of a BST and a `key`, delete the 
+node with the given key in the BST. Return the root node 
+reference (possibly updated) of the BST.
+
+Basically, the deletion can be divided into two stages:
+1. Search for a node to remove.
+2. If the node is found, delete the node.
+
+Approach:
+We can solve this using Recursion, leveraging the properties of 
+a Binary Search Tree (BST). 
+
+**Stage 1: Search**
+We traverse the tree to find the node with the given `key`.
+- If `key < root->val`, the target must be in the left subtree.
+- If `key > root->val`, the target must be in the right subtree.
+
+**Stage 2: Delete**
+Once we find the node (`key == root->val`), we handle 4 cases:
+1. **Leaf Node (0 children):** Simply delete the node and return `null`.
+2. **One Child (Right only):** Replace the node with its right child, 
+   delete the node, and return the right child.
+3. **One Child (Left only):** Replace the node with its left child, 
+   delete the node, and return the left child.
+4. **Two Children:** This is the most complex case. We cannot simply 
+   delete the node. Instead, we find its **Inorder Successor** (the 
+   smallest node in its right subtree). We copy the successor's value 
+   to the current node, and then recursively delete the successor from 
+   the right subtree.
+
+Why do we use the Inorder Successor?
+In a BST, the inorder successor is the next largest value. By replacing 
+the deleted node with its successor, we guarantee that all values in the 
+left subtree remain smaller, and all values in the right subtree remain 
+larger, perfectly preserving the BST property.
+
+Example:
+root = [5,3,6,2,4,null,7], key = 3
+
+      5
+     / \
+    3   6
+   / \   \
+  2   4   7
+
+Step 1: Search. 3 < 5, go left. Found 3.
+Step 2: Delete. Node 3 has two children (2 and 4).
+Step 3: Find Inorder Successor. The right child is 4. The leftmost 
+        node of 4 is 4 itself. Successor = 4.
+Step 4: Replace. Change Node 3's value to 4.
+Step 5: Delete Successor. Recursively delete 4 from the right subtree.
+
+      5
+     / \
+    4   6
+   /     \
+  2       7
+
+------------------------------------------------------------
+Dry Run: root = [5,3,6,2,4,null,7], key = 3
+------------------------------------------------------------
+
+Call deleteNode(5, 3):
+  3 < 5, so root->left = deleteNode(3, 3)
+
+  Call deleteNode(3, 3):
+    3 == 3. Node found!
+    Node 3 has both left (2) and right (4) children.
+    
+    Find successor:
+      Call find(4):
+        4 has no left child. Return 4.
+      Successor value = 4.
+      
+    Replace: root->val = 4.
+    Delete successor: root->right = deleteNode(4, 4)
+    
+      Call deleteNode(4, 4):
+        4 == 4. Node found!
+        Node 4 is a leaf (no children).
+        Delete node 4. Return NULL.
+        
+    root->right becomes NULL.
+    Return root (which is now the node with value 4).
+
+Back in deleteNode(5, 3):
+  root->left is updated to the new node (4).
+  Return root (5).
+
+Final Tree: [5,4,6,2,null,null,7]
+
+------------------------------------------------------------
+Why do we use `delete root` in C++?
+------------------------------------------------------------
+
+In languages like Java or Python, garbage collection handles 
+memory automatically. However, in C++, when we remove a node 
+from the tree, we must manually free its memory using the 
+`delete` keyword to prevent memory leaks. 
+
+The code correctly creates a temporary pointer to the child 
+that will replace the deleted node, calls `delete root` to 
+free the memory, and then returns the temporary pointer.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Base Case:
+       If root is null, return null.
+
+2. Search Phase:
+       If key < root->val:
+           root->left = deleteNode(root->left, key)
+       Else if key > root->val:
+           root->right = deleteNode(root->right, key)
+
+3. Delete Phase (key == root->val):
+       Case 1 (Leaf):
+           If no left and no right child:
+               delete root, return null
+       Case 2 (One right child):
+           If no left child:
+               temp = root->right, delete root, return temp
+       Case 3 (One left child):
+           If no right child:
+               temp = root->left, delete root, return temp
+       Case 4 (Two children):
+           Find inorder successor: run = find(root->right)
+           Copy value: root->val = run->val
+           Delete successor: root->right = deleteNode(root->right, run->val)
+
+4. Return root.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(H)
+    where H is the height of the BST. In the worst case, we 
+    traverse from the root down to a leaf to find the node, 
+    and then potentially traverse down the right subtree to 
+    find the inorder successor. 
+    - For a balanced BST, H = O(log N).
+    - For a skewed BST, H = O(N).
+
+Space Complexity:
+    O(H)
+    Due to the recursion call stack. The maximum depth of the 
+    recursion is equal to the height of the tree.
+    - For a balanced BST, Space = O(log N).
+    - For a skewed BST, Space = O(N).
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    // Helper function to find the minimum value node (Inorder Successor)
+    TreeNode* find(TreeNode* node){
+        while(node && node->left){
+            node = node->left;
+        }
+        return node;
+    }
+
+    TreeNode* deleteNode(TreeNode* root, int key) {
+        // Base case: tree is empty or we've reached a null child
+        if(!root) return NULL;
+
+        // Stage 1: Search for the node
+        if(key < root->val){
+            root->left = deleteNode(root->left, key);
+        }
+        else if(key > root->val){
+            root->right = deleteNode(root->right, key);
+        }
+        // Stage 2: Node found, perform deletion
+        else{
+            // Case 1: Node is a leaf (0 children)
+            if(!root->left && !root->right){
+                delete root;
+                return NULL;
+            }
+            // Case 2: Node has only a right child
+            else if(!root->left){
+                TreeNode* temp = root->right;
+                delete root;
+                return temp;
+            }
+            // Case 3: Node has only a left child
+            else if(!root->right){
+                TreeNode* temp = root->left;
+                delete root;
+                return temp;
+            }
+            // Case 4: Node has two children
+            else{
+                // Find the inorder successor (smallest in right subtree)
+                TreeNode* run = find(root->right);
+                
+                // Copy the successor's value to the current node
+                root->val = run->val;
+                
+                // Recursively delete the inorder successor from the right subtree
+                root->right = deleteNode(root->right, run->val);
+            }
+        }
+        
+        return root;
+    }
+};
