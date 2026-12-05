@@ -1,0 +1,181 @@
+/*
+------------------------------------------------------------
+Problem    : Find All Numbers Disappeared in an Array
+Platform   : LeetCode
+Topic      : Array 
+Difficulty : Easy
+
+Problem:
+Given an array `nums` of `n` integers where `nums[i]` is in 
+the range `[1, n]`, return an array of all the integers in 
+the range `[1, n]` that do not appear in `nums`.
+
+Approach (Sorting + Linear Scan):
+We can solve this by first sorting the array, which brings 
+identical elements together and orders the numbers sequentially.
+Then, we use a variable `count` (starting at 1) to track the 
+expected number in the range `[1, n]`.
+
+As we iterate through the sorted array:
+1. If the current number equals `count`, it means the number is 
+   present. We simply increment `count` to look for the next number.
+2. If the current number is greater than `count`, it means all 
+   numbers between `count` and `nums[i] - 1` are missing. We use 
+   a `while` loop to add these missing numbers to our result and 
+   update `count`. We then increment `count` one more time to skip 
+   the current `nums[i]`.
+3. If the current number is less than `count`, it is a duplicate 
+   of a number we have already processed. We simply ignore it.
+
+After the loop, if `count` hasn't reached `n`, it means the 
+missing numbers are at the very end of the range. We use a final 
+`while` loop to add them.
+
+Why do we sort first?
+Sorting allows us to find missing numbers in a single linear pass 
+by simply comparing the current element to our expected `count`. 
+Without sorting, we would either need nested loops (O(N^2)) or 
+extra space like a Hash Set (O(N) space).
+
+Example:
+nums = [4, 3, 2, 7, 8, 2, 3, 1]
+
+Step 1: Sort the array
+nums -> [1, 2, 2, 3, 3, 4, 7, 8]
+
+Step 2: Linear Scan with count = 1
+- num = 1: matches count (1). count becomes 2.
+- num = 2: matches count (2). count becomes 3.
+- num = 2: less than count (3). Ignored (duplicate).
+- num = 3: matches count (3). count becomes 4.
+- num = 3: less than count (4). Ignored (duplicate).
+- num = 4: matches count (4). count becomes 5.
+- num = 7: greater than count (5). 
+  Missing numbers: 5, 6. Add to ans. count becomes 8.
+- num = 8: matches count (8). count becomes 9.
+
+Step 3: Final Check
+count is 9, n is 8. Loop doesn't run.
+
+Result: [5, 6]
+
+------------------------------------------------------------
+Dry Run: nums = [1, 1]
+------------------------------------------------------------
+
+Step 1: Sort the array
+nums -> [1, 1]
+
+Step 2: Linear Scan with count = 1
+- i = 0, num = 1: matches count (1). count becomes 2.
+- i = 1, num = 1: less than count (2). Ignored (duplicate).
+
+Step 3: Final Check
+count is 2, n is 2.
+while (count <= 2):
+  push 2 to ans. count becomes 3.
+
+Result: [2]
+
+------------------------------------------------------------
+Why does the code ignore numbers less than `count`?
+------------------------------------------------------------
+
+Because the array is sorted, if `nums[i] < count`, it strictly 
+means `nums[i]` is a duplicate of a number we have already 
+processed and incremented `count` past. 
+
+For example, if we already found '2' and moved `count` to 3, 
+seeing another '2' means `2 < 3`. We don't need to do anything 
+because '2' is already accounted for.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Sort `nums` in ascending order.
+2. Initialize `count = 1` and an empty vector `ans`.
+3. Loop `i` from 0 to `nums.size() - 1`:
+   a. If `nums[i] == count`:
+          count++
+   b. Else if `nums[i] > count`:
+          While `nums[i] > count`:
+              ans.push_back(count)
+              count++
+          count++ (to skip the current nums[i])
+4. While `count <= nums.size()`:
+       ans.push_back(count)
+       count++
+5. Return `ans`.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(N log N)
+    Sorting the array takes O(N log N) time. The subsequent linear 
+    scan takes O(N) time because the inner `while` loop only runs 
+    for missing numbers, and `count` only increments up to N. 
+    Overall time is dominated by the sorting step.
+
+Space Complexity:
+    O(1) auxiliary space.
+    Excluding the space required for the output array `ans` and 
+    the sorting algorithm's internal stack (usually O(log N)), 
+    we only use a few integer variables, requiring constant extra 
+    memory.
+
+------------------------------------------------------------
+Bonus: Optimal O(N) Time & O(1) Space Approach
+------------------------------------------------------------
+Since the numbers are strictly in the range `[1, n]`, we can use 
+the input array itself as a Hash Map!
+
+1. Iterate through `nums`. For each number `x`, mark the index 
+   `abs(x) - 1` as negative to show that `x` has been seen.
+2. Iterate through `nums` again. If the number at index `i` is 
+   positive, it means `i + 1` was never seen. Add `i + 1` to the 
+   result.
+This achieves O(N) time and strictly O(1) auxiliary space!
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    vector<int> findDisappearedNumbers(vector<int>& nums){
+        // Sort the array to bring duplicates together and order the numbers
+        sort(nums.begin(), nums.end());
+        vector<int> ans;
+
+        int count = 1;
+        
+        // Traverse the sorted array to find missing numbers
+        for(int i = 0; i < nums.size(); i++){
+            if(nums[i] == count){
+                // Number is present, move to the next expected number
+                count++;
+            }
+            else if(nums[i] > count){
+                // Current number is greater than expected, meaning 
+                // numbers between 'count' and 'nums[i] - 1' are missing
+                while(nums[i] > count){
+                    ans.push_back(count);
+                    count++;
+                }
+                // Skip the current number itself to avoid processing it again
+                count++;
+            }
+            // Note: If nums[i] < count, it's a duplicate and we simply ignore it
+        }
+
+        // Check for any missing numbers at the very end of the range [1, n]
+        while(count <= nums.size()){
+            ans.push_back(count);
+            count++;
+        }
+        
+        return ans;
+    }
+};
