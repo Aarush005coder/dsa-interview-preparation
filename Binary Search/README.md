@@ -13,7 +13,7 @@ This folder contains **Binary Search** problems solved in **C++**. Each solution
 | 3 | Search Insert Position | Easy | ✅ |
 | 4 | Sqrt(x) | Easy | ✅ |
 | 5 | Valid Perfect Square | Easy | ✅ |
-
+| 6 | Split Array Largest Sum | Hard | ✅ |
 ---
 
 ## 📌 Concepts Covered
@@ -37,4 +37,4 @@ This folder contains **Binary Search** problems solved in **C++**. Each solution
 
 ---
 
-**Problems Solved:** **5**
+**Problems Solved:** **6**
