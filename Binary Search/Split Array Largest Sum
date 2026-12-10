@@ -1,0 +1,231 @@
+/*
+------------------------------------------------------------
+Problem    : Split Array Largest Sum
+Platform   : LeetCode
+Topic      : Binary Search on Answer 
+Difficulty : Hard
+
+Problem:
+Given an integer array `nums` and an integer `k`, split `nums` 
+into `k` non-empty subarrays such that the largest sum of any 
+subarray is minimized.
+
+Return the minimized largest sum of the split.
+
+Approach:
+This is a classic "Binary Search on the Answer" problem. 
+Instead of trying all possible ways to split the array (which 
+is combinatorial and too slow), we binary search for the answer itself.
+
+What is the range of our answer?
+- The minimum possible value for the largest sum is the maximum 
+  single element in the array (when every element is its own subarray).
+- The maximum possible value is the sum of all elements in the 
+  array (when the entire array is one single subarray).
+
+For any candidate value `mid` in this range, we use a Greedy approach 
+to check if it's possible to split the array into `k` or fewer 
+subarrays such that no subarray's sum exceeds `mid`.
+- If it is possible, `mid` is a valid candidate. We record it and 
+  try to find an even smaller maximum sum by searching the left half.
+- If it is not possible, `mid` is too small. We must search the right half.
+
+Why do we use Binary Search on the Answer?
+Because the problem asks to "minimize the maximum". This is a strong 
+indicator for this technique. The condition "can we split the array 
+into `k` parts with max sum <= X" is monotonic: if it's possible for X, 
+it is definitely possible for X+1. This monotonic property allows us 
+to use binary search to efficiently find the minimum valid X.
+
+Example:
+nums = [7, 2, 5, 10, 8], k = 2
+Range: [10, 32] (max element is 10, sum is 32)
+
+mid = 21:
+  Subarray 1: 7 + 2 + 5 = 14 (next is 10, 14+10=24 > 21)
+  Subarray 2: 10 + 8 = 18
+  Total subarrays = 2 <= k. Valid. Search left.
+
+mid = 15:
+  Subarray 1: 7 + 2 + 5 = 14
+  Subarray 2: 10 (next is 8, 10+8=18 > 15)
+  Subarray 3: 8
+  Total subarrays = 3 > k. Invalid. Search right.
+
+... eventually finds 18.
+
+------------------------------------------------------------
+Dry Run: nums = [7, 2, 5, 10, 8], k = 2
+------------------------------------------------------------
+
+Initialize: s = 0, e = 32, ans = -1
+
+Iteration 1:
+  mid = 16
+  isValid(16):
+    7 -> pages=7
+    2 -> pages=9
+    5 -> pages=14
+    10 -> 14+10=24 > 16. studentCount=2, pages=10
+    8 -> 10+8=18 > 16. studentCount=3 > 2. Return false.
+  s = 17
+
+Iteration 2:
+  mid = 24
+  isValid(24):
+    7+2+5+10 = 24. pages=24
+    8 -> 24+8=32 > 24. studentCount=2, pages=8
+    studentCount <= 2. Return true.
+  ans = 24, e = 23
+
+Iteration 3:
+  mid = 20
+  isValid(20):
+    7+2+5 = 14.
+    10 -> 14+10=24 > 20. studentCount=2, pages=10
+    8 -> 10+8=18 <= 20. pages=18.
+    Return true.
+  ans = 20, e = 19
+
+Iteration 4:
+  mid = 18
+  isValid(18):
+    7+2+5 = 14.
+    10 -> 14+10=24 > 18. studentCount=2, pages=10
+    8 -> 10+8=18 <= 18. pages=18.
+    Return true.
+  ans = 18, e = 17
+
+Iteration 5:
+  mid = 17
+  isValid(17):
+    7+2+5 = 14.
+    10 -> 14+10=24 > 17. studentCount=2, pages=10
+    8 -> 10+8=18 > 17. studentCount=3 > 2. Return false.
+  s = 18
+
+Loop ends (s > e).
+Answer: 18.
+
+------------------------------------------------------------
+Why not use Dynamic Programming?
+------------------------------------------------------------
+
+A DP approach is possible: `dp[i][j]` = min max sum for splitting 
+the first `i` elements into `j` parts. 
+However, the time complexity would be O(N^2 * K). For large N and K, 
+this will result in Time Limit Exceeded (TLE). 
+
+Binary Search + Greedy runs in O(N * log(Sum)), which is significantly 
+faster and easily passes the constraints.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Initialize search space:
+       s = 0
+       e = sum of all elements in nums
+
+2. While s <= e:
+   a. mid = s + (e - s) / 2
+   
+   b. Check if `mid` is a valid maximum sum using `isValid`:
+      - Iterate through `nums`, accumulating `pages`.
+      - If `pages + nums[i] > mid`, increment `studentCount` 
+        (subarray count), reset `pages = nums[i]`.
+      - If `studentCount > k` or `nums[i] > mid`, return false.
+      
+   c. If valid:
+          ans = mid
+          e = mid - 1 (try to find a smaller max sum)
+      Else:
+          s = mid + 1 (mid is too small, increase it)
+
+3. Return ans.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(N * log(S))
+    where N is the number of elements in `nums` and S is the sum 
+    of all elements. The binary search takes O(log S) iterations, 
+    and in each iteration, the `isValid` function takes O(N) time 
+    to traverse the array.
+
+Space Complexity:
+    O(1)
+    We only use a few integer variables for the binary search and 
+    the greedy check, requiring constant extra memory.
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    // Helper function to check if we can split the array into <= k subarrays
+    // such that no subarray sum exceeds `maxPages` (which is our `mid`)
+    bool isValid(vector<int>& nums, int k, int maxPages){
+        int n = nums.size();
+        int studentCount = 1; // Represents the number of subarrays
+        int pages = 0;        // Represents the current subarray sum
+
+        for(int i = 0; i < n; i++){
+            if(pages + nums[i] <= maxPages){
+                // Add to current subarray if it doesn't exceed the limit
+                pages = pages + nums[i];
+            }
+            else{
+                // Start a new subarray
+                studentCount++;
+                
+                // If we exceed k subarrays, or a single element is 
+                // greater than maxPages, it's impossible
+                if(studentCount > k || nums[i] > maxPages){
+                    return false;
+                }
+                else{
+                    pages = 0;
+                    pages = pages + nums[i];
+                }
+            }
+        }
+        return true;
+    }
+
+    int splitArray(vector<int>& nums, int k) {
+        int n = nums.size();
+        
+        // Edge case: cannot split into more parts than elements
+        if(n < k){
+            return 0; 
+        }
+
+        // Define the search space for the answer
+        int s = 0;
+        int sum = 0;
+        for(int i = 0; i < n; i++){
+            sum += nums[i];
+        }
+        int e = sum;
+        int ans = -1;
+
+        // Binary Search on the Answer
+        while(s <= e){
+            int mid = s + (e - s) / 2;
+
+            // If it's possible to split with max sum = mid
+            if(isValid(nums, k, mid)){
+                ans = mid;      // Record the valid answer
+                e = mid - 1;    // Try to find a smaller maximum sum
+            }
+            else{
+                s = mid + 1;    // mid is too small, search in the right half
+            }
+        }
+
+        return ans;
+    }
+};
