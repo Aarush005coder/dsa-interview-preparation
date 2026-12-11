@@ -1,0 +1,143 @@
+/*
+------------------------------------------------------------
+Problem    : Minimum Moves to Equal Array Elements
+Platform   : LeetCode
+Topic      : Array
+Difficulty : Medium
+
+Problem:
+You are given an integer array `nums` of size `n`.
+Return the minimum number of moves required to make all array 
+elements equal.
+
+In one move, you must increment `n - 1` elements of the array by 1.
+
+Approach:
+Simulating the process (finding the maximum and incrementing 
+everything else) is too slow and will result in Time Limit 
+Exceeded (TLE). Instead, we can use a clever mathematical trick.
+
+Incrementing `n - 1` elements by 1 is mathematically equivalent 
+to **decrementing 1 element by 1** relative to the rest of the array. 
+
+Think about it: if you increase everyone's score by 1 except one 
+person, the relative difference between that one person and the 
+rest of the group decreases by 1. It is exactly the same as if 
+you had decreased that one person's score by 1.
+
+Since we want to make all elements equal with the minimum number 
+of moves, and we can only "decrement" (in our relative model), 
+our target value must be the **minimum element** in the array. 
+We cannot make all elements smaller than the current minimum.
+
+Therefore, the minimum number of moves is simply the sum of the 
+differences between each element and the minimum element:
+    moves = Σ (nums[i] - min(nums))
+
+Why do we use this Math trick?
+A naive simulation approach would take O(N * max_diff) time, 
+which is practically infinite for large inputs (e.g., if the 
+difference between the max and min is 10^9). The mathematical 
+approach reduces the problem to a simple linear scan, taking 
+strictly O(N) time.
+
+Example:
+nums = [1, 2, 3]
+
+Naive Simulation (Increment n-1):
+[1, 2, 3] -> [2, 3, 3] (incremented 1, 2)
+[2, 3, 3] -> [3, 4, 3] (incremented 2, 3)
+[3, 4, 3] -> [4, 4, 4] (incremented 3, 3)
+Total moves = 3.
+
+Mathematical Approach (Decrement 1):
+Minimum element = 1.
+Moves for 1: 1 - 1 = 0
+Moves for 2: 2 - 1 = 1
+Moves for 3: 3 - 1 = 2
+Total moves = 0 + 1 + 2 = 3.
+
+------------------------------------------------------------
+Dry Run: nums = [1, 2, 3]
+------------------------------------------------------------
+
+Step 1: Find the minimum element.
+    mini = 1
+
+Step 2: Initialize moves = 0, n = 3.
+
+Step 3: Iterate through the array:
+    i = 0: nums[0] = 1. 
+           moves += 1 - 1 = 0. (moves = 0)
+           
+    i = 1: nums[1] = 2. 
+           moves += 2 - 1 = 1. (moves = 1)
+           
+    i = 2: nums[2] = 3. 
+           moves += 3 - 1 = 2. (moves = 3)
+
+Loop ends.
+Return moves = 3.
+
+------------------------------------------------------------
+Why not just calculate the sum and subtract n * min?
+------------------------------------------------------------
+
+Mathematically, `Σ (nums[i] - min)` is exactly the same as 
+`(Σ nums[i]) - (n * min)`. 
+
+Both approaches are perfectly valid and run in O(N) time. 
+However, calculating the total sum first carries a slight risk 
+of **integer overflow** if the array is very large and contains 
+large numbers (e.g., 10^5 elements of 10^9). 
+
+By calculating `nums[i] - mini` on the fly and adding it to 
+`moves`, we keep the running total much smaller, significantly 
+reducing the risk of overflow (though using a `long long` for 
+`moves` is still a safe practice in competitive programming).
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Find the minimum element in the array (`mini`).
+2. Initialize `moves = 0`.
+3. Loop through each element `nums[i]` in the array:
+       moves += nums[i] - mini
+4. Return `moves`.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(N)
+    where N is the number of elements in the array. Finding the 
+    minimum element takes O(N) time, and the subsequent loop to 
+    calculate the differences takes O(N) time. Total time is O(N).
+
+Space Complexity:
+    O(1)
+    We only use a few integer variables (`mini`, `moves`, `n`), 
+    requiring constant extra memory regardless of the input size.
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    int minMoves(vector<int>& nums) {
+        // Find the minimum element in the array
+        int mini = *min_element(nums.begin(), nums.end());
+        
+        int moves = 0;
+        int n = nums.size();
+
+        // The total moves is the sum of differences from the minimum element
+        for(int i = 0; i < n; i++){
+            moves += nums[i] - mini;
+        }
+
+        return moves;
+    }
+};
