@@ -23,6 +23,7 @@ This folder contains **String** problems solved in **C++**. Each solution includ
 | 13 | Reverse String | Easy | ✅ |
 | 14 | Add Strings | Easy | ✅ |
 | 15 | Longest Repeating Character Replacement | Medium | ✅ |
+| 16 | Repeated Substring Pattern | Easy | ✅ |
 
 ---
 
@@ -51,4 +52,4 @@ This folder contains **String** problems solved in **C++**. Each solution includ
 
 ---
 
-**Problems Solved:** **15**
+**Problems Solved:** **16**
