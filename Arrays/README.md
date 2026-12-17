@@ -27,6 +27,7 @@ This folder contains **Array** problems solved in **C++**. Each solution include
 | 17 | Maximum Subarray | Medium | ✅ |
 | 18 | Find All Numbers Disappeared in an Array | Easy | ✅ |
 | 19 | Minimum Moves to Equal Array Elements | Medium | ✅ |
+| 20 | Minimum Moves to Equal Array Elements II | Medium | ✅ |
 
 ---
 
@@ -51,4 +52,4 @@ This folder contains **Array** problems solved in **C++**. Each solution include
 
 ---
 
-**Problems Solved:** **19**
+**Problems Solved:** **20**
