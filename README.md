@@ -76,7 +76,7 @@ Solve two Data Structures & Algorithms problems every day while focusing on:
 
 | Topic | Solved |
 |--------|-------:|
-| Arrays | 19 |
+| Arrays | 20 |
 | Linked List | 17 |
 | Strings | 16 |
 | Matrix | 8 |
@@ -174,7 +174,7 @@ Each solution includes:
 
 ---
 
-**Total Problems Solved:** **183**
+**Total Problems Solved:** **184**
 
 ---
 
