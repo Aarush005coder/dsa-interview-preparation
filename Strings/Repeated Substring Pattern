@@ -1,0 +1,133 @@
+/*
+------------------------------------------------------------
+Problem    : Repeated Substring Pattern
+Platform   : LeetCode
+Topic      : String 
+Difficulty : Easy
+
+Problem:
+Given a string `s`, check if it can be constructed by taking 
+a substring of it and appending multiple copies of the substring 
+together.
+
+Approach (The "Double and Trim" Trick):
+We can solve this elegantly using a clever string manipulation trick.
+1. Concatenate the string `s` with itself to form a new string `doubled`.
+2. Remove the first character and the last character from `doubled` 
+   to form a `trimmed` string.
+3. Check if the original string `s` exists as a substring within `trimmed`.
+   - If it does, return `true`.
+   - If it does not, return `false`.
+
+Why does this work?
+If `s` is made of a repeating pattern `p` (e.g., `s = p + p + ... + p`), 
+then `s + s` will contain `2 * k` copies of `p`. 
+By removing the very first character and the very last character, we 
+"break" the first copy of `p` and the last copy of `p`. However, because 
+there are at least 2 copies in `s` (meaning at least 4 copies in `s + s`), 
+the middle portion will still contain at least one complete, unbroken 
+instance of the original string `s`.
+
+If `s` is NOT made of a repeating pattern (i.e., it's just one unique 
+block), `s + s` only has 2 copies. Removing the first and last characters 
+destroys both copies, making it impossible for `s` to be found in the 
+middle.
+
+Example:
+s = "abab"
+
+Step 1: doubled = "abab" + "abab" = "abababab"
+Step 2: Remove first ('a') and last ('b').
+        trimmed = "bababa"
+Step 3: Does "bababa" contain "abab"? 
+        Yes! ("b[abab]a"). Return true.
+
+------------------------------------------------------------
+Dry Run: s = "aba" (Expected: false)
+------------------------------------------------------------
+
+Step 1: doubled = "aba" + "aba" = "abaaba"
+Step 2: Remove first ('a') and last ('a').
+        trimmed = "baab"
+Step 3: Does "baab" contain "aba"? 
+        No. 
+        Return false.
+
+------------------------------------------------------------
+Dry Run: s = "abcabc" (Expected: true)
+------------------------------------------------------------
+
+Step 1: doubled = "abcabcabcabc" (length 12)
+Step 2: Remove first ('a') and last ('c').
+        trimmed = "bcabcabcab" (length 10)
+Step 3: Does "bcabcabcab" contain "abcabc"? 
+        Yes! ("bc[abcabc]ab"). 
+        Return true.
+
+------------------------------------------------------------
+Why not use Nested Loops / Brute Force?
+------------------------------------------------------------
+
+A brute force approach would involve checking every possible substring 
+length from 1 to N/2. For each length that divides N evenly, we would 
+extract the substring and check if repeating it forms `s`. 
+
+While this works, it requires writing multiple loops and string 
+comparisons, making the code longer and more prone to edge-case errors. 
+The "Double and Trim" trick reduces the entire logic to just 3 lines 
+of highly readable code, leveraging the standard library's optimized 
+`find` function.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Create `doubled` by concatenating `s` with itself: `doubled = s + s`.
+2. Create `trimmed` by taking a substring of `doubled` starting at 
+   index 1, with a length of `doubled.size() - 2`.
+3. Use the `find` method to search for `s` inside `trimmed`.
+4. If `find` returns an index other than `string::npos`, return `true`.
+5. Otherwise, return `false`.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(N^2) in the worst case.
+    Creating `doubled` and `trimmed` takes O(N) time. The `find` 
+    function uses a string matching algorithm (often a variation of 
+    Boyer-Moore or similar in standard libraries), which takes O(N * M) 
+    in the worst case, where M is the length of `s`. Since M = N, 
+    the worst-case time is O(N^2). 
+    *(Note: An O(N) solution exists using the KMP algorithm's LPS 
+    array, but the string trick is much faster to write in an interview).*
+
+Space Complexity:
+    O(N)
+    We create two new strings, `doubled` (length 2N) and `trimmed` 
+    (length 2N - 2), which require linear extra space relative to 
+    the input string length.
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    bool repeatedSubstringPattern(string s) {
+        // Step 1: Concatenate the string with itself
+        string doubled = s + s;
+        
+        // Step 2: Remove the first and last characters
+        // substr(start_index, length)
+        string trimmed = doubled.substr(1, doubled.size() - 2);
+
+        // Step 3: Check if the original string exists in the trimmed string
+        if (trimmed.find(s) != string::npos) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+};
