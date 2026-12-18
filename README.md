@@ -99,7 +99,7 @@ Solve two Data Structures & Algorithms problems every day while focusing on:
 | Heap | 2 |
 | Trie | 2 |
 | Graph | 1 |
-| Dynamic Programming | 12 |
+| Dynamic Programming | 13 |
 | Greedy | 6 |
 | Math | 18 |
 | Segment Tree | 1 |
@@ -174,7 +174,7 @@ Each solution includes:
 
 ---
 
-**Total Problems Solved:** **184**
+**Total Problems Solved:** **185**
 
 ---
 
