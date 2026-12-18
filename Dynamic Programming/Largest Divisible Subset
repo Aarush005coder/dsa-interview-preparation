@@ -1,0 +1,209 @@
+/*
+------------------------------------------------------------
+Problem    : Largest Divisible Subset
+Platform   : LeetCode
+Topic      : Dynamic Programming 
+Difficulty : Medium
+
+Problem:
+Given a set of distinct positive integers `nums`, return the 
+largest subset `answer` such that every pair `(answer[i], answer[j])` 
+of elements in this subset satisfies:
+    answer[i] % answer[j] == 0, or
+    answer[j] % answer[i] == 0
+
+If there are multiple solutions, return any of them.
+
+Approach:
+This problem is a clever variation of the Longest Increasing 
+Subsequence (LIS) problem. 
+
+First, we sort the array in ascending order. Sorting is the 
+crucial first step because divisibility is transitive when the 
+numbers are ordered. If `a < b < c`, and `b % a == 0` and 
+`c % b == 0`, then it is guaranteed that `c % a == 0`. This means 
+we only ever need to check if the larger number is divisible by 
+the smaller number.
+
+Next, we use Dynamic Programming. We maintain two arrays:
+1. `dp[i]`: Stores the length of the largest divisible subset 
+   that ends with the element `nums[i]`.
+2. `parent[i]`: Stores the index of the previous element in the 
+   optimal subset ending at `nums[i]`. This allows us to backtrack 
+   and reconstruct the actual subset at the end.
+
+For every element `nums[i]`, we look at all previous elements 
+`nums[j]` (where `j < i`). If `nums[i]` is divisible by `nums[j]`, 
+we can extend the subset ending at `j`. If this new length is 
+greater than the current `dp[i]`, we update `dp[i]` and record `j` 
+as the parent of `i`.
+
+Why do we sort the array?
+Without sorting, we would have to check both `nums[i] % nums[j]` 
+and `nums[j] % nums[i]` for every pair, and the transitive property 
+would not hold in a simple left-to-right DP pass. Sorting reduces 
+the condition to a single check: `nums[i] % nums[j] == 0`.
+
+Example:
+nums = [1, 2, 4, 8]
+
+Step 1: Sort -> [1, 2, 4, 8]
+Step 2: DP Pass
+- For 1: dp[0] = 1
+- For 2: 2 % 1 == 0 -> dp[1] = 2 (subset: [1, 2])
+- For 4: 4 % 1 == 0 -> dp[2] = 2. 4 % 2 == 0 -> dp[2] = 3 (subset: [1, 2, 4])
+- For 8: 8 % 4 == 0 -> dp[3] = 4 (subset: [1, 2, 4, 8])
+
+Step 3: Reconstruct
+Start at the index with the maximum dp value (index 3, value 8).
+Backtrack using the parent array: 8 -> 4 -> 2 -> 1.
+Reverse to get [1, 2, 4, 8].
+
+------------------------------------------------------------
+Dry Run: nums = [1, 2, 4, 8]
+------------------------------------------------------------
+
+Initialize:
+dp = [1, 1, 1, 1]
+parent = [0, 1, 2, 3]
+maxi = 1, lastIdx = 0
+
+i = 0 (nums[0] = 1):
+  Inner loop doesn't run.
+  maxi = 1, lastIdx = 0.
+
+i = 1 (nums[1] = 2):
+  j = 0: 2 % 1 == 0. dp[0] + 1 (2) > dp[1] (1).
+         dp[1] = 2, parent[1] = 0.
+  maxi = 2, lastIdx = 1.
+
+i = 2 (nums[2] = 4):
+  j = 0: 4 % 1 == 0. dp[0] + 1 (2) > dp[2] (1).
+         dp[2] = 2, parent[2] = 0.
+  j = 1: 4 % 2 == 0. dp[1] + 1 (3) > dp[2] (2).
+         dp[2] = 3, parent[2] = 1.
+  maxi = 3, lastIdx = 2.
+
+i = 3 (nums[3] = 8):
+  j = 0: 8 % 1 == 0. dp[3] = 2, parent[3] = 0.
+  j = 1: 8 % 2 == 0. dp[3] = 3, parent[3] = 1.
+  j = 2: 8 % 4 == 0. dp[2] + 1 (4) > dp[3] (3).
+         dp[3] = 4, parent[3] = 2.
+  maxi = 4, lastIdx = 3.
+
+Reconstruction:
+lastIdx = 3.
+- ans = [8], lastIdx = parent[3] = 2
+- ans = [8, 4], lastIdx = parent[2] = 1
+- ans = [8, 4, 2], lastIdx = parent[1] = 0
+- ans = [8, 4, 2, 1], lastIdx = parent[0] = 0 (Loop ends)
+
+Reverse ans -> [1, 2, 4, 8].
+
+------------------------------------------------------------
+Why not use a Graph / DFS approach?
+------------------------------------------------------------
+
+We could build a directed graph where an edge exists from `u` to `v` 
+if `v % u == 0`, and then find the longest path. However, finding 
+the longest path in a general graph is NP-Hard. While this specific 
+graph is a Directed Acyclic Graph (DAG) after sorting, the DP approach 
+is essentially finding the longest path in a DAG, which is much more 
+efficient and easier to implement than explicit graph traversal.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Sort `nums` in ascending order.
+2. Initialize `dp` array with 1s and `parent` array with indices `i`.
+3. Initialize `maxi = 1` and `lastIdx = 0`.
+4. Loop `i` from 0 to n-1:
+   a. Loop `j` from 0 to i-1:
+      i. If `nums[i] % nums[j] == 0` and `dp[j] + 1 > dp[i]`:
+             dp[i] = dp[j] + 1
+             parent[i] = j
+   b. If `dp[i] > maxi`:
+             maxi = dp[i]
+             lastIdx = i
+5. Reconstruct the subset:
+   a. While `parent[lastIdx] != lastIdx`:
+          push `nums[lastIdx]` to `ans`
+          lastIdx = parent[lastIdx]
+   b. Push the final `nums[lastIdx]` to `ans`.
+6. Reverse `ans` and return it.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(N^2)
+    Sorting takes O(N log N). The nested loops for the DP pass 
+    take O(N^2) time. The reconstruction takes O(N) time. 
+    Overall time complexity is dominated by the DP pass: O(N^2).
+
+Space Complexity:
+    O(N)
+    We use two additional arrays, `dp` and `parent`, each of size N. 
+    The output array `ans` also takes O(N) space. Thus, the auxiliary 
+    space complexity is O(N).
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    vector<int> largestDivisibleSubset(vector<int>& nums) {
+        int n = nums.size();
+        
+        // Step 1: Sort the array to utilize the transitive property of divisibility
+        sort(nums.begin(), nums.end());
+
+        // dp[i] stores the length of the largest divisible subset ending at nums[i]
+        vector<int> dp(n, 1);
+        
+        // parent[i] stores the index of the previous element in the subset
+        vector<int> parent(n);
+
+        // Initialize parent array
+        for(int i = 0; i < n; i++){
+            parent[i] = i;
+        }
+
+        int maxi = 1;
+        int lastIdx = 0;
+
+        // Step 2: DP Pass (Similar to Longest Increasing Subsequence)
+        for(int i = 0; i < n; i++){
+            for(int j = 0; j < i; j++){
+                // If nums[i] is divisible by nums[j], we can extend the subset
+                if(nums[i] % nums[j] == 0 && dp[j] + 1 > dp[i]){
+                    dp[i] = dp[j] + 1;
+                    parent[i] = j;
+                }
+            }
+
+            // Update the maximum length and the ending index
+            if(dp[i] > maxi){
+                maxi = dp[i];
+                lastIdx = i;
+            }
+        }
+
+        // Step 3: Reconstruct the subset using the parent array
+        vector<int> ans;
+        while(parent[lastIdx] != lastIdx){
+            ans.push_back(nums[lastIdx]);
+            lastIdx = parent[lastIdx];
+        }
+
+        // Push the final element
+        ans.push_back(nums[lastIdx]);
+        
+        // The elements are collected backwards, so reverse them
+        reverse(ans.begin(), ans.end());
+
+        return ans;
+    }
+};
