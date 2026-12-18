@@ -20,6 +20,7 @@ This folder contains **Dynamic Programming** problems solved in **C++** as part 
 | 10 | Longest Increasing Subsequence | Medium | ✅ |
 | 11 | Guess Number Higher or Lower II | Medium | ✅ |
 | 12 | Partition Equal Subset Sum | Medium | ✅ |
+| 13 | Largest Divisible Subset | Medium | ✅ |
 
 ---
 
@@ -104,4 +105,4 @@ When approaching a Dynamic Programming problem:
 
 ---
 
-**Problems Solved:** **12**
+**Problems Solved:** **13**
