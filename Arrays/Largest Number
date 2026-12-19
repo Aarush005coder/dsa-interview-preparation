@@ -1,0 +1,160 @@
+/*
+------------------------------------------------------------
+Problem    : Largest Number
+Platform   : LeetCode
+Topic      : Array
+Difficulty : Medium
+
+Problem:
+Given a list of non-negative integers `nums`, arrange them 
+such that they form the largest number and return it.
+
+Since the result may be very large, you need to return a 
+string instead of an integer.
+
+Approach:
+The core challenge here is determining the correct order of 
+two numbers. Standard numerical sorting or standard lexicographical 
+(string) sorting will fail. 
+
+For example, between "3" and "30":
+- Standard string sort puts "30" before "3" (because '0' < '3').
+- But "330" is greater than "303". So "3" should come before "30".
+
+To solve this, we use a **Custom Comparator** during sorting. 
+For any two strings `a` and `b`, we compare their concatenations: 
+`a + b` and `b + a`. 
+If `a + b > b + a`, then `a` should be placed before `b` in our 
+final arrangement. By applying this logic across the entire array, 
+we guarantee that the resulting concatenated string is maximized.
+
+Why do we use String Concatenation for comparison?
+Because the "value" of a number in the final result depends entirely 
+on its position relative to its neighbors. Concatenating them directly 
+simulates their placement and allows us to compare their actual 
+contributions to the final number.
+
+Example:
+nums = [3, 30, 34, 5, 9]
+
+Convert to strings: ["3", "30", "34", "5", "9"]
+
+Compare "3" and "30":
+  "3" + "30" = "330"
+  "30" + "3" = "303"
+  "330" > "303", so "3" comes before "30".
+
+Compare "9" and "5":
+  "9" + "5" = "95"
+  "5" + "9" = "59"
+  "95" > "59", so "9" comes before "5".
+
+After sorting with this custom logic, the array becomes:
+["9", "5", "34", "3", "30"]
+
+Concatenate them: "9534330".
+
+------------------------------------------------------------
+Dry Run: nums = [10, 2]
+------------------------------------------------------------
+
+Step 1: Convert to strings
+arr = ["10", "2"]
+
+Step 2: Sort with custom comparator
+Compare "10" and "2":
+  a = "10", b = "2"
+  a + b = "102"
+  b + a = "210"
+  Is "102" > "210"? False.
+  Therefore, "2" should come before "10".
+
+Sorted array: ["2", "10"]
+
+Step 3: Edge Case Check
+arr[0] is "2", which is not "0". Proceed.
+
+Step 4: Concatenate
+ans = "2" + "10" = "210"
+
+Result: "210"
+
+------------------------------------------------------------
+Why not use standard string sorting?
+------------------------------------------------------------
+
+If we just used `sort(arr.begin(), arr.end())`, the strings would 
+be sorted lexicographically. 
+For `nums = [3, 30]`, standard sort yields `["30", "3"]`, resulting 
+in "303". But the correct answer is "330". 
+
+Standard sorting only looks at the characters from left to right 
+and stops at the first difference. It doesn't account for the fact 
+that the shorter string will wrap around and its first character 
+will be compared against the remaining characters of the longer 
+string. The custom comparator `a + b > b + a` perfectly handles 
+this cyclic comparison.
+
+------------------------------------------------------------
+Algorithm
+------------------------------------------------------------
+
+1. Convert all integers in `nums` to strings and store in `arr`.
+2. Sort `arr` using a custom comparator:
+       return (a + b) > (b + a);
+3. Handle the edge case where the largest number is "0":
+       If arr[0] == "0", return "0". 
+       (This happens if the input is all zeros, e.g., [0, 0]).
+4. Concatenate all strings in `arr` into a single string `ans`.
+5. Return `ans`.
+
+------------------------------------------------------------
+Complexity
+------------------------------------------------------------
+
+Time Complexity:
+    O(N * K * log N)
+    where N is the number of elements in `nums` and K is the 
+    maximum number of digits in an element. 
+    Sorting takes O(N log N) comparisons. Each comparison involves 
+    string concatenation and comparison, which takes O(K) time.
+
+Space Complexity:
+    O(N * K)
+    We store N strings in the `arr` vector, and each string has 
+    a maximum length of K. The final output string `ans` also 
+    takes O(N * K) space.
+
+------------------------------------------------------------
+*/
+
+class Solution {
+public:
+    string largestNumber(vector<int>& nums) {
+        // Step 1: Convert all integers to strings
+        vector<string> arr;
+        for(int x : nums){
+            arr.push_back(to_string(x));
+        }
+
+        // Step 2: Sort using a custom comparator
+        // We compare a+b and b+a to determine which order yields a larger number
+        sort(arr.begin(), arr.end(), [](const string& a, const string& b){
+            return a + b > b + a;
+        });
+
+        // Step 3: Handle the edge case where the array consists entirely of zeros
+        // If the largest element (after sorting) is "0", the result must be "0"
+        if(arr[0] == "0"){
+            return "0";
+        }
+
+        // Step 4: Concatenate the sorted strings
+        string ans = "";
+        for(string s : arr){
+            ans += s;
+        }
+
+        return ans;
+    }
+};
